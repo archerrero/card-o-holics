@@ -1,0 +1,13 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type ApiInfo {
+  modules: [String!]!
+  name: String!
+  version: String!
+}
+
+type Query {
+  apiInfo: ApiInfo!
+}

@@ -1,0 +1,22 @@
+{
+  "name": "card-o-holics",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@card-o-holics/api",
+    "dev:web": "turbo run dev --filter=@card-o-holics/web",
+    "codegen": "turbo run codegen",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.11.14"
+  }
+}
