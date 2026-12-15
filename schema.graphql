@@ -1,0 +1,134 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Account {
+  admin: Boolean!
+  avatarUrl: String
+  bio: String
+  createdAt: String!
+  email: String!
+  emailVerified: Boolean!
+  googleConnected: Boolean!
+  hasPassword: Boolean!
+  id: ID!
+  nickname: String!
+}
+
+type ApiInfo {
+  modules: [String!]!
+  name: String!
+  version: String!
+}
+
+type AuthOptions {
+  google: Boolean!
+}
+
+type BotPlayer {
+  id: ID!
+  nickname: String!
+  url: String!
+}
+
+type FriendPerson {
+  id: ID!
+  nickname: String!
+  online: Boolean!
+}
+
+type FriendRequest {
+  createdAt: String!
+  person: FriendPerson!
+}
+
+type FriendsBoard {
+  friends: [FriendPerson!]!
+  incoming: [FriendRequest!]!
+  outgoing: [FriendPerson!]!
+  recent: [RecentPlayer!]!
+}
+
+type ManagedPlayer {
+  email: String!
+  id: ID!
+  locked: Boolean!
+  nickname: String!
+}
+
+type Mutation {
+  acceptFriend(userId: ID!): FriendsBoard!
+  addBotToRoom(code: String!, userId: ID!): Boolean!
+  addFriendToRoom(code: String!, userId: ID!): Boolean!
+  createBot(nickname: String!, url: String!): BotPlayer!
+  createRoom(gameId: String!, listed: Boolean, name: String!, permanent: Boolean, seatCount: Int): Room!
+  declineFriend(userId: ID!): FriendsBoard!
+  deleteBot(userId: ID!): Boolean!
+  heartbeat(generation: Int, online: Boolean!): Int!
+  joinRoom(code: String!): Room!
+  leaveRoom(code: String!): Boolean!
+  openSavedRoom(id: ID!): Room!
+  randomizeLeader(code: String!): Room!
+  requestFriend(userId: ID!): FriendsBoard!
+  requestFriendByNickname(nickname: String!): FriendsBoard!
+  seeNotices(ids: [ID!]!): Boolean!
+  setAdmin(admin: Boolean!, nickname: String!): [ManagedPlayer!]!
+  startRoom(cardsEach: Int, code: String!, leaderId: String!): Room!
+  updateAccount(input: UpdateAccountInput!): Account!
+  updateRoom(code: String!, listed: Boolean!, name: String!, seatCount: Int!): Room!
+}
+
+type Notice {
+  body: String!
+  createdAt: String!
+  id: ID!
+  kind: String!
+}
+
+type Query {
+  admins: [ManagedPlayer!]!
+  apiInfo: ApiInfo!
+  authOptions: AuthOptions!
+  bots: [BotPlayer!]!
+  friends: FriendsBoard!
+  me: Account
+  notices: [Notice!]!
+  room(code: String!): Room
+  rooms: [Room!]!
+  savedRooms: [Room!]!
+}
+
+type RecentPlayer {
+  person: FriendPerson!
+  playedAt: String!
+}
+
+type Room {
+  cardsEach: Int!
+  code: String!
+  gameId: String!
+  hostId: ID!
+  id: ID!
+  lastWinnerId: ID
+  leaderId: ID
+  listed: Boolean!
+  name: String!
+  players: [RoomPlayer!]!
+  saved: Boolean!
+  seatCount: Int!
+  status: String!
+}
+
+type RoomPlayer {
+  bot: Boolean!
+  nickname: String!
+  online: Boolean!
+  seat: Int!
+  userId: ID!
+}
+
+input UpdateAccountInput {
+  avatarUrl: String
+  bio: String
+  nickname: String!
+}
