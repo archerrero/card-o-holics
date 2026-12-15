@@ -22,8 +22,9 @@ server {
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_session_timeout 1d;
     ssl_session_cache shared:SSL:10m;
+    server_tokens off;
 
-    root /opt/card-o-holics/app/apps/web/dist;
+    root /opt/card-o-holics/current/apps/web/dist;
     index index.html;
 
     location /graphql {

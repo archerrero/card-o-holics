@@ -6,16 +6,17 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 env_path, template_path, output_path = sys.argv[1:]
-values: dict[str, str] = {}
+app_url = ""
 
 for raw in Path(env_path).read_text().splitlines():
     line = raw.strip()
     if not line or line.startswith("#") or "=" not in line:
         continue
     key, value = line.split("=", 1)
-    values[key] = value
+    if key == "APP_URL":
+        app_url = value
 
-app = urlparse(values.get("APP_URL", ""))
+app = urlparse(app_url)
 hostname = app.hostname or ""
 if app.scheme != "https" or not hostname:
     sys.exit("APP_URL in the env file must be an https URL")

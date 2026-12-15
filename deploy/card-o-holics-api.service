@@ -2,17 +2,24 @@
 Description=Card-o-holics API
 After=network-online.target docker.service
 Wants=network-online.target
+ConditionPathIsSymbolicLink=/opt/card-o-holics/current
 
 [Service]
 Type=simple
-User=deploy
-Group=deploy
-WorkingDirectory=/opt/card-o-holics/app/apps/api
+User=api
+Group=api
+RuntimeDirectory=card-o-holics
 Environment=NODE_ENV=production
-EnvironmentFile=/opt/card-o-holics/.env
-ExecStart=/usr/bin/node dist/main.js
+Environment=HOME=/run/card-o-holics
+Environment=GRAPHQL_SCHEMA_FILE=/run/card-o-holics/schema.graphql
+EnvironmentFile=/etc/card-o-holics/api.env
+ExecStart=/usr/local/sbin/card-o-holics-api
 Restart=on-failure
 RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target

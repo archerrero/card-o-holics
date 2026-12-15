@@ -1,12 +1,14 @@
-# Deploys main to the droplet. The job builds the app, copies it over SSH,
-# writes /opt/card-o-holics/.env from secrets, then runs deploy/remote-deploy.sh.
+# Deploys main to the droplet.
 #
-# Run deploy/bootstrap.sh once on the droplet before the first deploy.
+# The build job has no secrets. The deploy job only has an SSH key that can
+# upload a release archive. Database and Google secrets stay on the server.
 #
-# Required secrets:
-#   SSH_PRIVATE_KEY, DROPLET_HOST, POSTGRES_PASSWORD, DATABASE_URL, APP_URL
-# Optional secrets:
-#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+# Run deploy/bootstrap.sh once as root on the droplet before the first deploy.
+#
+# Repository secrets:
+#   SSH_PRIVATE_KEY   deploy private key
+#   DROPLET_HOST      host the workflow SSHs to
+#   SSH_KNOWN_HOSTS   matching host public key line printed by bootstrap
 
 name: Deploy
 
@@ -24,50 +26,17 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-
-      - name: Configure SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
-        run: |
-          set -euo pipefail
-          if [[ -z "${SSH_PRIVATE_KEY}" || -z "${DROPLET_HOST}" ]]; then
-            echo "Add SSH_PRIVATE_KEY and DROPLET_HOST to the repository secrets."
-            exit 1
-          fi
-          if [[ ! "${DROPLET_HOST}" =~ ^[A-Za-z0-9.:-]+$ ]]; then
-            echo "DROPLET_HOST must be a hostname or an IP address."
-            exit 1
-          fi
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "${SSH_PRIVATE_KEY}" | tr -d '\r' > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          known_before=$(wc -l < ~/.ssh/known_hosts 2>/dev/null || echo 0)
-          ssh-keyscan -H -T 10 "${DROPLET_HOST}" >> ~/.ssh/known_hosts
-          known_after=$(wc -l < ~/.ssh/known_hosts)
-          if [[ "${known_after}" -le "${known_before}" ]]; then
-            echo "Could not read an SSH host key from ${DROPLET_HOST}."
-            exit 1
-          fi
-          echo "DROPLET_HOST=${DROPLET_HOST}" >> "${GITHUB_ENV}"
-
-      - name: Check the droplet
-        run: |
-          set -euo pipefail
-          ssh_cmd=(ssh -i "${HOME}/.ssh/deploy_key" -o IdentitiesOnly=yes)
-          if ! "${ssh_cmd[@]}" "deploy@${DROPLET_HOST}" "test -d /opt/card-o-holics/app && test -x /usr/bin/node && docker info >/dev/null && sudo -n /usr/bin/systemctl daemon-reload && sudo -n /usr/sbin/nginx -t"; then
-            echo "The droplet is not ready. As root on the server, run deploy/bootstrap.sh from a copy of this repository."
-            exit 1
-          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -84,48 +53,92 @@ jobs:
       - name: Build
         run: yarn build
 
-      - name: Sync the app
+      - name: Check the release installer
+        run: python3 deploy/test_release.py
+
+      - name: Pack the release
         run: |
           set -euo pipefail
-          rsync -az --delete \
-            --exclude .git \
-            --exclude .github \
-            --exclude .turbo \
-            --exclude coverage \
-            --exclude .certs \
-            --exclude .env \
-            --exclude '.env.*' \
-            --exclude '*.pem' \
-            --exclude '*.key' \
-            -e "ssh -i ${HOME}/.ssh/deploy_key -o IdentitiesOnly=yes -o ServerAliveInterval=30" \
-            ./ "deploy@${DROPLET_HOST}:/opt/card-o-holics/app/"
+          test -f apps/api/dist/main.js
+          test -f apps/web/dist/index.html
+          tar -czf "${RUNNER_TEMP}/release.tar.gz" \
+            --exclude='*.spec.ts' \
+            --exclude='node_modules/.cache' \
+            package.json \
+            node_modules \
+            apps/api/package.json \
+            apps/api/tsconfig.json \
+            apps/api/tsconfig.build.json \
+            apps/api/drizzle.config.ts \
+            apps/api/drizzle \
+            apps/api/src \
+            apps/api/dist \
+            apps/web/dist
 
-      - name: Write the env file
+      - name: Upload the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download the release
+        uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Send the release
         env:
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          APP_URL: ${{ secrets.APP_URL }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-        run: python3 deploy/write-env.py "${RUNNER_TEMP}/production.env"
-
-      - name: Copy the env file
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
-          scp -i "${HOME}/.ssh/deploy_key" -o IdentitiesOnly=yes \
-            "${RUNNER_TEMP}/production.env" \
-            "deploy@${DROPLET_HOST}:/opt/card-o-holics/.env"
-          ssh -i "${HOME}/.ssh/deploy_key" -o IdentitiesOnly=yes \
-            "deploy@${DROPLET_HOST}" \
-            "chmod 600 /opt/card-o-holics/.env"
-          rm -f "${RUNNER_TEMP}/production.env"
-
-      - name: Start the release
-        run: |
-          ssh -i "${HOME}/.ssh/deploy_key" -o IdentitiesOnly=yes \
-            "deploy@${DROPLET_HOST}" \
-            "bash /opt/card-o-holics/app/deploy/remote-deploy.sh"
+          if [[ -z "${SSH_PRIVATE_KEY}" || -z "${DROPLET_HOST}" || -z "${SSH_KNOWN_HOSTS}" ]]; then
+            echo "Add SSH_PRIVATE_KEY, DROPLET_HOST, and SSH_KNOWN_HOSTS to the repository secrets."
+            exit 1
+          fi
+          if [[ ! "${DROPLET_HOST}" =~ ^[A-Za-z0-9.:-]+$ ]]; then
+            echo "DROPLET_HOST must be a hostname or an IP address."
+            exit 1
+          fi
+          if [[ "${SSH_PRIVATE_KEY}" != *"PRIVATE KEY"* ]]; then
+            echo "SSH_PRIVATE_KEY must be the deploy private key."
+            exit 1
+          fi
+          if [[ "${SSH_KNOWN_HOSTS}" == *"PRIVATE KEY"* ]]; then
+            echo "SSH_KNOWN_HOSTS must be the server public key, not a private key."
+            exit 1
+          fi
+          if [[ "${SSH_KNOWN_HOSTS}" != *"ssh-ed25519 "* && "${SSH_KNOWN_HOSTS}" != *"ssh-rsa "* && "${SSH_KNOWN_HOSTS}" != *"ecdsa-sha2-"* ]]; then
+            echo "SSH_KNOWN_HOSTS must contain the server host key."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${SSH_PRIVATE_KEY}" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${SSH_KNOWN_HOSTS}" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -T \
+            -i "${HOME}/.ssh/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="${HOME}/.ssh/known_hosts" \
+            -o ServerAliveInterval=30 \
+            "deploy@${DROPLET_HOST}" < "${RUNNER_TEMP}/release/release.tar.gz"
 
       - name: Remove the deploy key
         if: always()
-        run: rm -f ~/.ssh/deploy_key "${RUNNER_TEMP}/production.env"
+        run: rm -f ~/.ssh/deploy_key
