@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Server as NetServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import type { Duplex } from 'node:stream';
@@ -142,7 +143,7 @@ function forwardUpgrade(
   proxy.end();
 }
 
-function listenPort(server: http.Server): number | undefined {
+function listenPort(server: NetServer): number | undefined {
   const address = server.address();
   return typeof address === 'object' && address ? address.port : undefined;
 }
