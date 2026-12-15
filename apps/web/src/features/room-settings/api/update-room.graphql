@@ -1,0 +1,20 @@
+mutation UpdateRoom(
+  $code: String!
+  $name: String!
+  $seatCount: Int!
+  $listed: Boolean!
+) {
+  updateRoom(
+    code: $code
+    name: $name
+    seatCount: $seatCount
+    listed: $listed
+  ) {
+    id
+    code
+    name
+    seatCount
+    listed
+    status
+  }
+}

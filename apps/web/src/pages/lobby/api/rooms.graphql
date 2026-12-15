@@ -1,0 +1,17 @@
+query Rooms {
+  rooms {
+    id
+    code
+    name
+    gameId
+    hostId
+    status
+    seatCount
+    listed
+    saved
+    players {
+      userId
+      nickname
+    }
+  }
+}

@@ -1,0 +1,23 @@
+query Bots {
+  bots {
+    id
+    nickname
+    url
+  }
+}
+
+mutation CreateBot($nickname: String!, $url: String!) {
+  createBot(nickname: $nickname, url: $url) {
+    id
+    nickname
+    url
+  }
+}
+
+mutation AddBotToRoom($code: String!, $userId: ID!) {
+  addBotToRoom(code: $code, userId: $userId)
+}
+
+mutation DeleteBot($userId: ID!) {
+  deleteBot(userId: $userId)
+}

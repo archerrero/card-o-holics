@@ -6,10 +6,10 @@ export function NotFoundPage() {
   return (
     <SectionPanel title="Page not found">
       <Typography color="text.secondary" sx={{ mb: 2 }}>
-        That address is not one of the tables.
+        This page isn’t here.
       </Typography>
       <Button component={RouterLink} to="/" variant="contained">
-        Back to the table
+        Back home
       </Button>
     </SectionPanel>
   );

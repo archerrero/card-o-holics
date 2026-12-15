@@ -1,0 +1,3 @@
+mutation Heartbeat($online: Boolean!, $generation: Int) {
+  heartbeat(online: $online, generation: $generation)
+}

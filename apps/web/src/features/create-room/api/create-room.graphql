@@ -1,0 +1,23 @@
+mutation CreateRoom(
+  $name: String!
+  $gameId: String!
+  $seatCount: Int!
+  $listed: Boolean!
+  $permanent: Boolean!
+) {
+  createRoom(
+    name: $name
+    gameId: $gameId
+    seatCount: $seatCount
+    listed: $listed
+    permanent: $permanent
+  ) {
+    id
+    code
+    name
+    gameId
+    status
+    seatCount
+    listed
+  }
+}

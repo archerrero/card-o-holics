@@ -1,0 +1,58 @@
+fragment FriendsBoardFields on FriendsBoard {
+  friends {
+    id
+    nickname
+    online
+  }
+  incoming {
+    createdAt
+    person {
+      id
+      nickname
+      online
+    }
+  }
+  outgoing {
+    id
+    nickname
+    online
+  }
+  recent {
+    playedAt
+    person {
+      id
+      nickname
+      online
+    }
+  }
+}
+
+query Friends {
+  friends {
+    ...FriendsBoardFields
+  }
+}
+
+mutation RequestFriend($userId: ID!) {
+  requestFriend(userId: $userId) {
+    ...FriendsBoardFields
+  }
+}
+
+mutation RequestFriendByNickname($nickname: String!) {
+  requestFriendByNickname(nickname: $nickname) {
+    ...FriendsBoardFields
+  }
+}
+
+mutation AcceptFriend($userId: ID!) {
+  acceptFriend(userId: $userId) {
+    ...FriendsBoardFields
+  }
+}
+
+mutation DeclineFriend($userId: ID!) {
+  declineFriend(userId: $userId) {
+    ...FriendsBoardFields
+  }
+}

@@ -1,0 +1,17 @@
+query Admins {
+  admins {
+    id
+    nickname
+    email
+    locked
+  }
+}
+
+mutation SetAdmin($nickname: String!, $admin: Boolean!) {
+  setAdmin(nickname: $nickname, admin: $admin) {
+    id
+    nickname
+    email
+    locked
+  }
+}

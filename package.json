@@ -1,7 +1,10 @@
 {
   "name": "card-o-holics",
   "private": true,
-  "packageManager": "pnpm@10.11.0",
+  "packageManager": "yarn@1.22.22",
+  "workspaces": [
+    "apps/*"
+  ],
   "engines": {
     "node": ">=22"
   },

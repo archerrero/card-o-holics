@@ -1,0 +1,3 @@
+mutation AddFriendToRoom($code: String!, $userId: ID!) {
+  addFriendToRoom(code: $code, userId: $userId)
+}

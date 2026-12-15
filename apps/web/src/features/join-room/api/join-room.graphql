@@ -1,0 +1,6 @@
+mutation JoinRoom($code: String!) {
+  joinRoom(code: $code) {
+    code
+    gameId
+  }
+}

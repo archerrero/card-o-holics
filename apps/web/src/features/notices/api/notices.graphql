@@ -1,0 +1,12 @@
+query Notices {
+  notices {
+    id
+    kind
+    body
+    createdAt
+  }
+}
+
+mutation SeeNotices($ids: [ID!]!) {
+  seeNotices(ids: $ids)
+}

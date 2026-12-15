@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: card-o-holics-db
+    environment:
+      POSTGRES_USER: cardoholics
+      POSTGRES_PASSWORD: cardoholics
+      POSTGRES_DB: cardoholics
+    ports:
+      - "5432:5432"
+    volumes:
+      - card-o-holics-pg:/var/lib/postgresql
+
+volumes:
+  card-o-holics-pg:

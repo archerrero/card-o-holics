@@ -1,0 +1,13 @@
+query Me {
+  me {
+    id
+    email
+    nickname
+    bio
+    avatarUrl
+    hasPassword
+    googleConnected
+    admin
+    createdAt
+  }
+}

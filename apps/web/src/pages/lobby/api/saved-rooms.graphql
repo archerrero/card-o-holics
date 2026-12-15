@@ -1,0 +1,25 @@
+query SavedRooms {
+  savedRooms {
+    id
+    code
+    name
+    gameId
+    hostId
+    status
+    seatCount
+    listed
+    saved
+    players {
+      userId
+      nickname
+    }
+  }
+}
+
+mutation OpenSavedRoom($id: ID!) {
+  openSavedRoom(id: $id) {
+    id
+    code
+    status
+  }
+}

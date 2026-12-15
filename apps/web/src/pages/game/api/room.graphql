@@ -1,0 +1,51 @@
+query Room($code: String!) {
+  room(code: $code) {
+    id
+    cardsEach
+    code
+    name
+    gameId
+    hostId
+    status
+    leaderId
+    lastWinnerId
+    seatCount
+    listed
+    saved
+    players {
+      userId
+      nickname
+      seat
+      online
+      bot
+    }
+  }
+}
+
+mutation LeaveRoom($code: String!) {
+  leaveRoom(code: $code)
+}
+
+mutation RandomizeLeader($code: String!) {
+  randomizeLeader(code: $code) {
+    id
+    leaderId
+    lastWinnerId
+    status
+    players {
+      userId
+      nickname
+      seat
+      online
+    }
+  }
+}
+
+mutation StartRoom($code: String!, $leaderId: String!, $cardsEach: Int) {
+  startRoom(code: $code, leaderId: $leaderId, cardsEach: $cardsEach) {
+    id
+    cardsEach
+    status
+    leaderId
+  }
+}

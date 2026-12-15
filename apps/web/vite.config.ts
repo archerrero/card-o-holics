@@ -2,11 +2,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { lanHttps } from './lan-https.ts';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+function apiProxy(websocket = false) {
+  return {
+    target: 'http://localhost:3000',
+    changeOrigin: false,
+    ...(websocket ? { ws: true } : {}),
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), lanHttps(rootDir)],
   resolve: {
     tsconfigPaths: true,
     alias: {
@@ -19,8 +28,16 @@ export default defineConfig({
     },
   },
   server: {
+    host: true,
+    allowedHosts: ['.sslip.io', '.nip.io'],
     proxy: {
-      '/graphql': 'http://localhost:3000',
+      '/graphql': apiProxy(),
+      '/auth': apiProxy(),
+      '/bluff': apiProxy(true),
+      '/books': apiProxy(true),
+      '/hearts': apiProxy(true),
+      '/spades': apiProxy(true),
+      '/president': apiProxy(true),
     },
   },
 });

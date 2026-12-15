@@ -1,0 +1,13 @@
+mutation UpdateAccount($input: UpdateAccountInput!) {
+  updateAccount(input: $input) {
+    id
+    nickname
+    bio
+    avatarUrl
+    email
+    hasPassword
+    googleConnected
+    admin
+    createdAt
+  }
+}
