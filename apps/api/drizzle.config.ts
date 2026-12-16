@@ -7,7 +7,7 @@ if (url === undefined || url.length === 0) {
 }
 
 export default defineConfig({
-  dialect: 'postgresql',
+  dialect: 'mysql',
   schema: './src/infrastructure/database/schema.ts',
   out: './drizzle',
   dbCredentials: {

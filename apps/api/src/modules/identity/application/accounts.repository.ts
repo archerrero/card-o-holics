@@ -256,13 +256,21 @@ export class AccountsRepository {
   }
 
   async deleteBot(id: string): Promise<boolean> {
-    await this.db.delete(sessions).where(eq(sessions.userId, id));
-    const removed = await this.db
-      .delete(users)
+    const [bot] = await this.db
+      .select({ id: users.id })
+      .from(users)
       .where(and(eq(users.id, id), sql`${users.botUrl} is not null`))
-      .returning({ id: users.id });
+      .limit(1);
 
-    return removed.length > 0;
+    await this.db.delete(sessions).where(eq(sessions.userId, id));
+
+    if (!bot) {
+      return false;
+    }
+
+    await this.db.delete(users).where(eq(users.id, id));
+
+    return true;
   }
 
   async listBots(): Promise<

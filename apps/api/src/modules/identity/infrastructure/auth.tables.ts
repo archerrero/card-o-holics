@@ -1,24 +1,22 @@
 import {
   index,
-  jsonb,
-  pgTable,
+  json,
+  mysqlEnum,
+  mysqlTable,
   text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+} from 'drizzle-orm/mysql-core';
+import { at, id, label, token } from '../../../infrastructure/database/columns.js';
 
-const at = (name: string) =>
-  timestamp(name, { withTimezone: true, mode: 'date' });
-
-export const sessions = pgTable(
+export const sessions = mysqlTable(
   'sessions',
   {
-    id: text('id').primaryKey(),
-    userId: text('user_id').notNull(),
+    id: token('id').primaryKey(),
+    userId: id('user_id').notNull(),
     createdAt: at('created_at').notNull(),
     expiresAt: at('expires_at').notNull(),
     lastActiveAt: at('last_active_at').notNull(),
-    mfa: text('mfa', { enum: ['pending', 'verified'] }),
-    metadata: jsonb('metadata').$type<Record<string, unknown>>(),
+    mfa: mysqlEnum('mfa', ['pending', 'verified']),
+    metadata: json('metadata').$type<Record<string, unknown>>(),
   },
   (table) => [
     index('sessions_user_id_idx').on(table.userId),
@@ -26,16 +24,16 @@ export const sessions = pgTable(
   ],
 );
 
-export const oidcLogins = pgTable(
+export const oidcLogins = mysqlTable(
   'oidc_logins',
   {
-    state: text('state').primaryKey(),
-    provider: text('provider').notNull(),
-    codeVerifier: text('code_verifier').notNull(),
+    state: token('state').primaryKey(),
+    provider: label('provider').notNull(),
+    codeVerifier: token('code_verifier').notNull(),
     nonce: text('nonce'),
     redirectTo: text('redirect_to'),
-    linkUserId: text('link_user_id'),
-    linkSessionId: text('link_session_id'),
+    linkUserId: id('link_user_id'),
+    linkSessionId: token('link_session_id'),
     createdAt: at('created_at').notNull(),
     expiresAt: at('expires_at').notNull(),
   },

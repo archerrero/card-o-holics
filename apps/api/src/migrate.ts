@@ -1,8 +1,9 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { Pool } from 'pg';
+import { databaseUrl } from './infrastructure/database/database.options.js';
+import { drizzle } from 'drizzle-orm/mysql2';
+import { migrate } from 'drizzle-orm/mysql2/migrator';
+import mysql from 'mysql2/promise';
 
 export function migrationsFolder(moduleUrl: string): string {
   return resolve(dirname(fileURLToPath(moduleUrl)), '../drizzle');
@@ -16,8 +17,8 @@ export function isMigrateCommand(entry: string | undefined, moduleUrl: string): 
   return moduleUrl === pathToFileURL(resolve(entry)).href;
 }
 
-export async function applyMigrations(databaseUrl: string, moduleUrl: string): Promise<void> {
-  const pool = new Pool({ connectionString: databaseUrl });
+export async function applyMigrations(connection: string, moduleUrl: string): Promise<void> {
+  const pool = mysql.createPool(databaseUrl(connection));
 
   try {
     await migrate(drizzle(pool), { migrationsFolder: migrationsFolder(moduleUrl) });

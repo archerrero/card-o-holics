@@ -1,25 +1,25 @@
-import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
-  pgTable,
+  mysqlTable,
   primaryKey,
   text,
-  timestamp,
   uniqueIndex,
-} from 'drizzle-orm/pg-core';
+} from 'drizzle-orm/mysql-core';
+import { at, id, label, lowerColumn, token } from '../../../infrastructure/database/columns.js';
 
-const at = (name: string) =>
-  timestamp(name, { withTimezone: true, mode: 'date' });
-
-export const users = pgTable(
+export const users = mysqlTable(
   'users',
   {
-    id: text('id').primaryKey(),
-    email: text('email').notNull().unique(),
+    id: id('id').primaryKey(),
+    email: token('email').notNull().unique(),
     emailVerified: boolean('email_verified').notNull().default(false),
     passwordHash: text('password_hash'),
-    nickname: text('nickname').notNull(),
+    nickname: label('nickname').notNull(),
+    nicknameLower: label('nickname_lower').generatedAlwaysAs(
+      () => lowerColumn('nickname'),
+      { mode: 'stored' },
+    ),
     bio: text('bio'),
     avatarUrl: text('avatar_url'),
     admin: boolean('admin').notNull().default(false),
@@ -27,17 +27,15 @@ export const users = pgTable(
     createdAt: at('created_at').notNull(),
     updatedAt: at('updated_at').notNull(),
   },
-  (table) => [
-    uniqueIndex('users_nickname_lower_idx').on(sql`lower(${table.nickname})`),
-  ],
+  (table) => [uniqueIndex('users_nickname_lower_idx').on(table.nicknameLower)],
 );
 
-export const identities = pgTable(
+export const identities = mysqlTable(
   'identities',
   {
-    provider: text('provider').notNull(),
-    subject: text('subject').notNull(),
-    userId: text('user_id')
+    provider: label('provider').notNull(),
+    subject: token('subject').notNull(),
+    userId: id('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
   },

@@ -1,12 +1,20 @@
 import { ConfigService } from '@nestjs/config';
-import { createDatabaseOptions } from './database.options.js';
+import { createDatabaseOptions, databaseUrl } from './database.options.js';
 
 const LOCAL_DATABASE_URL =
-  'postgresql://cardoholics:cardoholics@localhost:5432/cardoholics';
+  'mysql://cardoholics:cardoholics@127.0.0.1:3308/cardoholics';
 
 function configWith(values: Record<string, string>): ConfigService {
   return new ConfigService(values);
 }
+
+describe('databaseUrl', () => {
+  it('uses IPv4 for localhost so MariaDB grants match', () => {
+    expect(
+      databaseUrl('mysql://cardoholics:cardoholics@localhost:3306/cardoholics'),
+    ).toBe('mysql://cardoholics:cardoholics@127.0.0.1:3306/cardoholics');
+  });
+});
 
 describe('createDatabaseOptions', () => {
   it('uses DATABASE_URL as the connection string', () => {

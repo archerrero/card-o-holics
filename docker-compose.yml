@@ -1,15 +1,16 @@
 services:
-  postgres:
-    image: postgres:18
+  mysql:
+    image: mariadb:11
     container_name: card-o-holics-db
     environment:
-      POSTGRES_USER: cardoholics
-      POSTGRES_PASSWORD: cardoholics
-      POSTGRES_DB: cardoholics
+      MARIADB_USER: cardoholics
+      MARIADB_PASSWORD: cardoholics
+      MARIADB_DATABASE: cardoholics
+      MARIADB_ROOT_PASSWORD: cardoholics
     ports:
-      - "5432:5432"
+      - "3308:3306"
     volumes:
-      - card-o-holics-pg:/var/lib/postgresql
+      - card-o-holics-db:/var/lib/mysql
 
 volumes:
-  card-o-holics-pg:
+  card-o-holics-db:

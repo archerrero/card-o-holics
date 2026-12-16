@@ -3,11 +3,6 @@ region: nyc
 features:
   - buildpack-stack=ubuntu-22
 
-databases:
-  - name: db
-    engine: PG
-    version: "18"
-
 services:
   - name: api
     environment_slug: node-js
@@ -33,7 +28,8 @@ services:
         value: production
       - key: DATABASE_URL
         scope: RUN_TIME
-        value: ${db.DATABASE_URL}
+        type: SECRET
+        value: ${DATABASE_URL}
       - key: APP_URL
         scope: RUN_TIME
         value: ${APP_URL}

@@ -1,40 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "mysql",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1797093275913,
-      "tag": "0000_cool_trish_tilby",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797144000000,
-      "tag": "0001_friendships",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797145000000,
-      "tag": "0002_saved_tables",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797146000000,
-      "tag": "0003_admins",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797147000000,
-      "tag": "0004_bots",
+      "version": "5",
+      "when": 1797363587351,
+      "tag": "0000_many_shriek",
       "breakpoints": true
     }
   ]

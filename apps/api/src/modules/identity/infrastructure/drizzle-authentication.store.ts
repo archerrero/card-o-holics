@@ -57,12 +57,19 @@ export class DrizzleAuthenticationStore implements SessionStore, OidcStateStore 
   }
 
   async deleteSession(id: string): Promise<boolean> {
-    const deleted = await this.db
-      .delete(sessions)
+    const [existing] = await this.db
+      .select({ id: sessions.id })
+      .from(sessions)
       .where(eq(sessions.id, id))
-      .returning({ id: sessions.id });
+      .limit(1);
 
-    return deleted.length > 0;
+    if (!existing) {
+      return false;
+    }
+
+    await this.db.delete(sessions).where(eq(sessions.id, id));
+
+    return true;
   }
 
   async listUserSessions(userId: string): Promise<SessionRecord[]> {
@@ -94,10 +101,22 @@ export class DrizzleAuthenticationStore implements SessionStore, OidcStateStore 
   }
 
   async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
-    const [row] = await this.db
-      .delete(oidcLogins)
-      .where(eq(oidcLogins.state, state))
-      .returning();
+    const row = await this.db.transaction(async (tx) => {
+      const [found] = await tx
+        .select()
+        .from(oidcLogins)
+        .where(eq(oidcLogins.state, state))
+        .for('update')
+        .limit(1);
+
+      if (!found) {
+        return undefined;
+      }
+
+      await tx.delete(oidcLogins).where(eq(oidcLogins.state, state));
+
+      return found;
+    });
 
     if (!row) {
       return undefined;

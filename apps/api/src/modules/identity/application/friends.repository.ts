@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
+import { alias } from 'drizzle-orm/mysql-core';
 import type { Database } from '../../../infrastructure/database/database.js';
 import { users } from '../infrastructure/account.tables.js';
 import {
@@ -218,8 +218,7 @@ export class FriendsRepository {
         await this.db
           .insert(recentPlayers)
           .values({ userId, otherId, playedAt })
-          .onConflictDoUpdate({
-            target: [recentPlayers.userId, recentPlayers.otherId],
+          .onDuplicateKeyUpdate({
             set: { playedAt },
           });
       }

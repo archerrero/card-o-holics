@@ -1,14 +1,15 @@
-import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, int, mysqlTable } from 'drizzle-orm/mysql-core';
+import { at, id, label } from '../../../infrastructure/database/columns.js';
 
-export const savedTables = pgTable('saved_tables', {
-  id: text('id').primaryKey(),
-  ownerId: text('owner_id').notNull(),
-  name: text('name').notNull(),
-  code: text('code').notNull().unique(),
-  gameId: text('game_id').notNull(),
-  seatCount: integer('seat_count').notNull(),
+export const savedTables = mysqlTable('saved_tables', {
+  id: id('id').primaryKey(),
+  ownerId: id('owner_id').notNull(),
+  name: label('name').notNull(),
+  code: label('code').notNull().unique(),
+  gameId: label('game_id').notNull(),
+  seatCount: int('seat_count').notNull(),
   listed: boolean('listed').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+  createdAt: at('created_at')
     .notNull()
     .$defaultFn(() => new Date()),
 });

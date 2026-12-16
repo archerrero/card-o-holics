@@ -36,8 +36,7 @@ export class SavedRoomsRepository {
     await this.db
       .insert(savedTables)
       .values({ ...table, createdAt: new Date() })
-      .onConflictDoUpdate({
-        target: savedTables.id,
+      .onDuplicateKeyUpdate({
         set: {
           name: table.name,
           seatCount: table.seatCount,

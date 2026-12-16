@@ -1,19 +1,17 @@
-import { index, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, mysqlTable, primaryKey, text } from 'drizzle-orm/mysql-core';
+import { at, id, label } from '../../../infrastructure/database/columns.js';
 import { users } from './account.tables.js';
 
-const at = (name: string) =>
-  timestamp(name, { withTimezone: true, mode: 'date' });
-
-export const friendships = pgTable(
+export const friendships = mysqlTable(
   'friendships',
   {
-    requesterId: text('requester_id')
+    requesterId: id('requester_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    addresseeId: text('addressee_id')
+    addresseeId: id('addressee_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    status: text('status').notNull(),
+    status: label('status').notNull(),
     createdAt: at('created_at').notNull(),
   },
   (table) => [
@@ -22,13 +20,13 @@ export const friendships = pgTable(
   ],
 );
 
-export const recentPlayers = pgTable(
+export const recentPlayers = mysqlTable(
   'recent_players',
   {
-    userId: text('user_id')
+    userId: id('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    otherId: text('other_id')
+    otherId: id('other_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     playedAt: at('played_at').notNull(),
@@ -39,14 +37,14 @@ export const recentPlayers = pgTable(
   ],
 );
 
-export const notices = pgTable(
+export const notices = mysqlTable(
   'notices',
   {
-    id: text('id').primaryKey(),
-    userId: text('user_id')
+    id: id('id').primaryKey(),
+    userId: id('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: text('kind').notNull(),
+    kind: label('kind').notNull(),
     body: text('body').notNull(),
     createdAt: at('created_at').notNull(),
     seenAt: at('seen_at'),
